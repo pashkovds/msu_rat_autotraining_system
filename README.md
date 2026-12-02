@@ -1,8 +1,12 @@
 # Rat Experiment Platform (Docker Monorepo)
 
-This repository contains a full experiment platform for rat behavioral protocols and optional neuro-stimulation, packaged as Docker services and accompanied by a read-only analytics dashboard.
+## About
 
-The project is organized as a protocol progression: each step adds a controlled change in task logic, timing, cueing, or stimulation strategy.
+This repository provides a Docker-based platform for automated rat behavioral experiments with optional neural stimulation and a read-only analytics dashboard.
+
+The experimental protocols follow a step-by-step progression. Each step introduces a controlled change in task logic, timing, sensory cues, or stimulation strategy, supporting experiments from basic pedal-and-reward training to light-guided tasks synchronized with neural stimulation.
+
+This work was funded by the Institute for Artificial Intelligence at Lomonosov Moscow State University within the “Development of Invasive Brain–Computer Interfaces” research group.
 
 ---
 
