@@ -1,0 +1,14 @@
+[Unit]
+Description=Windmill trigger: Step5_Neuro_and_one_light (POST :9098/start)
+After=network.target docker.service
+
+[Service]
+Type=simple
+User=master
+WorkingDirectory=/home/master/apps/msu_neuro_experiment_server/services/Step5_Neuro_and_one_light
+ExecStart=/usr/bin/python3 /home/master/apps/msu_neuro_experiment_server/services/Step5_Neuro_and_one_light/windmill_trigger_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

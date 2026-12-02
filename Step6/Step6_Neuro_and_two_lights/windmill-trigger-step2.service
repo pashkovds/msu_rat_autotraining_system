@@ -1,0 +1,24 @@
+[Unit]
+Description=Windmill trigger: Step2 videotracking (POST :9091/start -> docker compose state-server-videotrack-step2)
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=master
+Group=master
+Environment=HOME=/home/master
+# Window is rendered via X11: value must match `echo $DISPLAY` in a graphical terminal
+# (often :0; in windmill_trigger_server.py fallback option — :1). Uncomment one line:
+# Environment=DISPLAY=:0
+WorkingDirectory=/home/master/apps/msu_neuro_experiment_server/services/state_server_videotracking_Step2
+ExecStart=/usr/bin/python3 /home/master/apps/msu_neuro_experiment_server/services/state_server_videotracking_Step2/windmill_trigger_server.py
+Restart=always
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

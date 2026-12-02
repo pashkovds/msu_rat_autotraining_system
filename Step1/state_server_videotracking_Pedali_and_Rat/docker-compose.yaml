@@ -1,0 +1,152 @@
+version: '3.8'
+
+services:
+  # state-server-videotrack-0:
+  #   build: .
+  #   ports:
+  #     - "8760:8000"
+  #   restart: unless-stopped
+  #   tty: true
+  #   networks:
+  #       - workflow_network
+  #   environment:
+  #     - PYTHONUNBUFFERED=1
+  #     - DISPLAY=${DISPLAY}
+  #     - XDG_RUNTIME_DIR=/tmp/runtime
+  #     # Remove or set to 0 for direct rendering if GPU is available
+  #     - LIBGL_ALWAYS_INDIRECT=0
+  #     - DETECTION_PROMPT=rat_experiment
+  #     - DEVICE_NUMBER=4
+  #     - RAT_NUMBER=${RAT_NUMBER:-2026-02-02-01}
+  #     - EXPERIMENT_DURATION_MINUTES=${EXPERIMENT_DURATION_MINUTES:-10}
+  #     - WEBSOCKET_URI=${WEBSOCKET_URI:-ws://localhost:2025}
+  #     - PROXIMITY_THRESHOLD=${PROXIMITY_THRESHOLD:-50}
+  #     - TRIGGER_COOLDOWN=${TRIGGER_COOLDOWN:-2.0}
+  #     - MOVEMENT_THRESHOLD=${MOVEMENT_THRESHOLD:-10.0}
+  #     - MODEL_PATH=${MODEL_PATH:-/app/models/rat_pose_202601_pedal/train9/weights/best.pt}
+  #   volumes:
+  #     - /tmp/.X11-unix:/tmp/.X11-unix
+  #     - ${HOME}/.Xauthority:/root/.Xauthority
+  #     # Mount model directory from host (absolute path)
+  #     - /home/master/apps/msu_neuro_videoserver/data/models:/app/models
+  #     # Mount results output directory
+  #     - ./results:/app/results
+  #   # Run as host user so output files keep host permissions
+  #   user: "${UID:-1000}:${GID:-1000}"
+  #   group_add:
+  #     - "44"  # video group for camera device access
+  #   # Add GPU access if available
+  #   command: python -u ./app/main.py
+  #   devices:
+  #     - /dev/video0:/dev/video0 
+  #     - /dev/video2:/dev/video2 
+  #     - /dev/video4:/dev/video4 
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - capabilities: [gpu] # Required to enable GPU access
+  #             count: all
+
+  state-server-videotrack-1:
+    build: .
+    ports:
+      - "8761:8000"
+    restart: "no"
+    tty: true
+    networks:
+        - workflow_network
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DISPLAY=${DISPLAY}
+      - XDG_RUNTIME_DIR=/tmp/runtime
+      # Remove or set to 0 for direct rendering if GPU is available
+      - LIBGL_ALWAYS_INDIRECT=0
+      - DETECTION_PROMPT=rat_experiment
+      - DEVICE_NUMBER=4
+      - RESEARCHER_NAME=${RESEARCHER_NAME:-Grishchenko}
+      - RAT_NUMBER=${RAT_NUMBER:-000}
+      - EXPERIMENT_DURATION_MINUTES=${EXPERIMENT_DURATION_MINUTES:-10}
+      # Left/right pedal mapping used for press counting
+      # (stateSpaceId values from external websocket controller)
+      - LEFT_PEDAL_STATE_SPACE_ID=pedal8
+      - RIGHT_PEDAL_STATE_SPACE_ID=pedal5
+      # Poll external pedal state (command 101). Higher values reduce connection churn.
+      - EXTERNAL_PEDAL_POLL_INTERVAL_SEC=${EXTERNAL_PEDAL_POLL_INTERVAL_SEC:-0.2}
+      - WEBSOCKET_URI=${WEBSOCKET_URI:-ws://localhost:2025}
+      - PROXIMITY_THRESHOLD=${PROXIMITY_THRESHOLD:-50}
+      - TRIGGER_COOLDOWN=${TRIGGER_COOLDOWN:-2.0}
+      - MOVEMENT_THRESHOLD=${MOVEMENT_THRESHOLD:-10.0}
+      - MODEL_PATH=${MODEL_PATH:-/app/models/rat_pose_202601_pedal/train9/weights/best.pt}
+      # Persist results locally and optionally in object storage
+      - S3_ENABLED=true
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-https://example-s3.local}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-example-bucket}
+      - S3_KEY_PREFIX=Step1
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/.Xauthority:/root/.Xauthority
+      # Mount model directory from host (absolute path)
+      - /home/master/apps/msu_neuro_videoserver/data/models:/app/models
+      # Mount results output directory
+      - ./results:/app/results
+    # Run as host user so output files keep host permissions
+    user: "${UID:-1000}:${GID:-1000}"
+    group_add:
+      - "44"  # video group for camera device access
+    # Add GPU access if available
+    command: python -u ./app/main.py
+    devices:
+      - /dev/video0:/dev/video0 
+      - /dev/video2:/dev/video2 
+      - /dev/video4:/dev/video4 
+      - /dev/video6:/dev/video6
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu] # Required to enable GPU access
+              count: all
+  
+  state-server-videotrack-2:
+    build: .
+    ports:
+      - "8762:8000"
+    restart: unless-stopped
+    tty: true
+    networks:
+        - workflow_network
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DISPLAY=${DISPLAY}
+      - XDG_RUNTIME_DIR=/tmp/runtime
+      # Remove or set to 0 for direct rendering if GPU is available
+      - LIBGL_ALWAYS_INDIRECT=0
+      - DETECTION_PROMPT=black rectangle
+      - DEVICE_NUMBER=6
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/.Xauthority:/root/.Xauthority
+      # Mount model directory (replace with your host path)
+      # Mount model directory from host (absolute path)
+      - /home/master/apps/msu_neuro_videoserver/data/models:/app/models
+    # Add GPU access if available
+    command: python -u ./app/main.py
+    devices:
+      - /dev/video0:/dev/video0 
+      - /dev/video2:/dev/video2 
+      - /dev/video4:/dev/video4
+      - /dev/video4:/dev/video6 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu] # Required to enable GPU access
+              count: all
+
+
+networks:
+  workflow_network:
+    name: workflow_network

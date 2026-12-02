@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # Step4+Sound: one pedal lit per cycle + sound cue; port 8772
+  state-server-videotrack-step4-and-sound:
+    build: .
+    ports:
+      - "8772:8000"
+    restart: "no"
+    tty: true
+    networks:
+        - workflow_network
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DISPLAY=${DISPLAY}
+      - XDG_RUNTIME_DIR=/tmp/runtime
+      - LIBGL_ALWAYS_INDIRECT=0
+      - DETECTION_PROMPT=rat_experiment
+      - DEVICE_NUMBER=4
+      - RESEARCHER_NAME=${RESEARCHER_NAME:-Grishchenko}
+      - RAT_NUMBER=${RAT_NUMBER:-000}
+      - EXPERIMENT_DURATION_MINUTES=${EXPERIMENT_DURATION_MINUTES:-10}
+      - LEFT_PEDAL_STATE_SPACE_ID=pedal8
+      - RIGHT_PEDAL_STATE_SPACE_ID=pedal5
+      - LEFT_PEDAL_LED_STATE_SPACE_ID=led8
+      - RIGHT_PEDAL_LED_STATE_SPACE_ID=led5
+      - EXTERNAL_PEDAL_POLL_INTERVAL_SEC=${EXTERNAL_PEDAL_POLL_INTERVAL_SEC:-0.02}
+      - RESULTS_ROOT=/app/results
+      - WEBSOCKET_URI=${WEBSOCKET_URI:-ws://localhost:2025}
+      - PROXIMITY_THRESHOLD=${PROXIMITY_THRESHOLD:-50}
+      - TRIGGER_COOLDOWN=${TRIGGER_COOLDOWN:-2.0}
+      - MOVEMENT_THRESHOLD=${MOVEMENT_THRESHOLD:-10.0}
+      - MODEL_PATH=${MODEL_PATH:-/app/models/rat_pose_202601_pedal/train9/weights/best.pt}
+      - PEDAL_LIGHT_RED=${PEDAL_LIGHT_RED:-180}
+      - PEDAL_LIGHT_GREEN=${PEDAL_LIGHT_GREEN:-125}
+      - PEDAL_LIGHT_BLUE=${PEDAL_LIGHT_BLUE:-28}
+      - REWARD_WAIT_MIN_SEC=${REWARD_WAIT_MIN_SEC:-20}
+      - REWARD_WAIT_MAX_SEC=${REWARD_WAIT_MAX_SEC:-30}
+      - LIGHT_ON_WINDOW_MIN_SEC=${LIGHT_ON_WINDOW_MIN_SEC:-10}
+      - LIGHT_ON_WINDOW_MAX_SEC=${LIGHT_ON_WINDOW_MAX_SEC:-15}
+      - S3_ENABLED=true
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-https://example-s3.local}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-example-bucket}
+      - S3_PREFIX=Step4_And_Sound
+      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID:-}
+      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY:-}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ${HOME}/.Xauthority:/root/.Xauthority
+      - /home/master/apps/msu_neuro_videoserver/data/models:/app/models
+      - ./results:/app/results
+    user: "${UID:-1000}:${GID:-1000}"
+    group_add:
+      - "44"
+    command: python -u ./app/main.py
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/video2:/dev/video2
+      - /dev/video4:/dev/video4
+      - /dev/video6:/dev/video6
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+              count: all
+
+networks:
+  workflow_network:
+    name: workflow_network

@@ -1,0 +1,23 @@
+[Unit]
+Description=Windmill trigger: Step3_And_Sound (POST :9096/start)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=master
+Group=master
+Environment=HOME=/home/master
+WorkingDirectory=/home/master/apps/msu_neuro_experiment_server/services/Step3_And_Sound
+ExecStartPre=/bin/bash -lc 'for i in {1..30}; do /usr/bin/docker info >/dev/null 2>&1 && exit 0; sleep 2; done; exit 1'
+ExecStart=/usr/bin/python3 /home/master/apps/msu_neuro_experiment_server/services/Step3_And_Sound/windmill_trigger_server.py
+Restart=always
+RestartSec=5
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

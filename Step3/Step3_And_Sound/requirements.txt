@@ -1,0 +1,11 @@
+debugpy
+uvicorn
+websockets
+fastapi
+pydantic
+pygame 
+numpy
+websocket-client
+ultralytics
+boto3
+

@@ -1,0 +1,9 @@
+# Production: run on an always-on VPS (independent from local workstation uptime)
+services:
+  online-graphs:
+    build: .
+    restart: always
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env

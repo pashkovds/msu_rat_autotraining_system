@@ -1,0 +1,23 @@
+[Unit]
+Description=Windmill trigger server for starting videotracking experiment
+After=network-online.target docker.service
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=master
+Group=master
+Environment=HOME=/home/master
+WorkingDirectory=/home/master/apps/msu_neuro_experiment_server/services/state_server_videotracking_Pedali_and_Rat
+ExecStart=/usr/bin/python3 /home/master/apps/msu_neuro_experiment_server/services/state_server_videotracking_Pedali_and_Rat/windmill_trigger_server.py
+Restart=always
+RestartSec=5
+
+# Make logs visible in journalctl
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
